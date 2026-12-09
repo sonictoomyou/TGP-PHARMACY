@@ -1,5 +1,9 @@
 name: Academic validation
 on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,9 +36,14 @@ jobs:
         working-directory: client
       - run: npm ci
         working-directory: server
+      - name: Verify canonical migration bytes
+        run: |
+          node --input-type=module -e "import {migrationManifest} from './server/src/academic/migrations.js'; const {entries,digest}=await migrationManifest(); if(entries.length!==11||digest!=='204b177deb31cd713dd8c59865359a6f2ffe5565897ba59759ffed7bc6aedfa5') throw Error('Canonical migration byte mismatch'); console.log('Verified all 11 canonical migration files.')"
       - name: Verify academic security with synthetic fixtures
         working-directory: server
         env:
           NODE_ENV: test
           JWT_SECRET: synthetic-ci-only-signing-value-no-hosted-use
         run: node --test test/academic.test.js test/academic-preflight.test.js test/academic-renewal.test.js test/scheduled-renewal-state.test.js
+      - name: Build Linux production image
+        run: docker build --tag tgp-academic-ci .
