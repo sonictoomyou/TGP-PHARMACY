@@ -1,0 +1,40 @@
+name: Academic validation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: ''
+      TEST_DATABASE_URL: ''
+      RUN_WORKFLOW_DB_TESTS: '0'
+      RUN_AUTH_DB_TESTS: '0'
+      RUN_INVENTORY_DB_TESTS: '0'
+      RUN_PURCHASING_DB_TESTS: '0'
+      RUN_POS_DB_TESTS: '0'
+      RUN_REPORTS_DB_TESTS: '0'
+      RUN_IMAGE_DB_TESTS: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+        working-directory: client
+      - run: npm test
+        working-directory: client
+      - run: npm run build
+        working-directory: client
+      - run: npm ci
+        working-directory: server
+      - name: Verify academic security with synthetic fixtures
+        working-directory: server
+        env:
+          NODE_ENV: test
+          JWT_SECRET: synthetic-ci-only-signing-value-no-hosted-use
+        run: node --test test/academic.test.js test/academic-preflight.test.js test/academic-renewal.test.js test/scheduled-renewal-state.test.js
