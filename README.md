@@ -165,7 +165,7 @@ The project includes System Analysis and Design documentation covering:
 | Name | Role |
 |---|---|
 | Refuncion | Project Leader / Full-Stack |
-| Diaz, I. | 	Frontend Developer |
+| Diaz, I. | Frontend Developer |
 | De Guzman | Backend Developer |
 | Cuajao | Database Developer |
 | De Vera | QA Tester / Documentation |
